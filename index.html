@@ -58,6 +58,7 @@
   .meta{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--abu)}
   .lencana{background:var(--hijau-muda);color:var(--hijau);font-weight:600;padding:2px 9px;border-radius:999px;text-transform:capitalize}
   .lencana.tema{background:#f5ecd9;color:#7a5a1d}
+  .mirip{margin:0 0 14px;color:var(--abu)}
   .kartu h3{font-family:Amiri,serif;font-size:22px;line-height:1.25;margin:2px 0 0}
   .kartu .oleh{font-size:14px;color:var(--abu);margin:0}
   .kartu p.ring{margin:0;font-size:14.5px;color:#3b4740;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -133,6 +134,7 @@
 </div>
 
 <main class="wrap">
+  <p id="mirip" class="mirip" role="status" hidden>Tidak ada yang persis sama. Ini yang paling mirip:</p>
   <div class="grid" id="grid"></div>
   <p class="kosong" id="kosong" hidden>Belum ada materi yang cocok.</p>
 </main>
@@ -214,14 +216,85 @@ function kartu(k) {
   </article>`;
 }
 
+// === Pencarian: ejaan tidak harus persis ===
+// Ejaan yang berbeda untuk bunyi yang sama disamakan dulu (sholat/shalat/salat, Qur’an/quran, dzalim/zalim),
+// lalu salah ketik satu-dua huruf masih diterima bila tidak ada kata yang cocok langsung.
+const KATA_UMUM = new Set("yang di ke dari dan untuk tentang itu ini adalah dengan pada kepada al".split(" ").map(bakukan));
+
+function bakukan(kata) {
+  return kata
+    .replace(/kh/g, "h").replace(/sy|sh|ts/g, "s").replace(/dz|zh/g, "z").replace(/dh|dl/g, "d")
+    .replace(/th/g, "t").replace(/gh/g, "g").replace(/q/g, "k").replace(/v/g, "f")
+    .replace(/oo/g, "u").replace(/ee/g, "i").replace(/o/g, "a").replace(/e/g, "i")
+    .replace(/ay/g, "ai").replace(/aw/g, "au").replace(/([a-z])\1+/g, "$1").replace(/iy(?=[aiu])/g, "i")
+    .replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ٱ/g, "ا");
+}
+function pecahKata(teks) {
+  return String(teks || "").normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
+    .replace(/['’‘`´ʼʿʾ]/g, "").split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(bakukan);
+}
+// Jumlah huruf yang harus diganti, ditambah, dihapus, atau ditukar agar a menjadi b.
+function jarakEjaan(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) d[i][j] = Math.min(d[i][j], d[i-2][j-2] + 1);
+  }
+  return d[a.length][b.length];
+}
+function nilaiPersis(cari, kata) {
+  return kata === cari ? 10 : kata.startsWith(cari) ? 8 : cari.length > 2 && kata.includes(cari) ? 5 : 0;
+}
+function nilaiMirip(cari, kata) {
+  if (cari.length < 4 || kata.length < 4 || /\d/.test(cari + kata)) return 0;
+  if (kata.length > 4 && cari.includes(kata)) return 4; // mencintai -> cinta
+  const batas = cari.length < 8 ? 1 : 2;
+  if (cari.length === 4 && cari[0] !== kata[0]) return 0;
+  let jarak = Math.abs(cari.length - kata.length) <= batas ? jarakEjaan(cari, kata) : 9;
+  if (cari.length > 4 && kata.length > cari.length) 
+    jarak = Math.min(jarak, ...[-1, 0, 1].map(n => jarakEjaan(cari, kata.slice(0, cari.length + n)) + .5)); // awalan: ihklas -> ikhlaskanlah
+  return jarak <= batas + .5 ? 4 - jarak : 0;
+}
+function buatIndeks(k) {
+  const kolom = (teks, bobot) => {
+    const kata = pecahKata(teks);
+    return { bobot, kata: [...kata, ...kata.slice(1).map((x, i) => kata[i] + x)] }; // "alquran" juga menemukan "Al-Qur’an"
+  };
+  return { utama: [kolom(k.judul, 4), kolom(k.oleh, 2), kolom(k.tema, 2), kolom(k.ringkasan, 1), kolom(k.rujukan, 1)],
+           isi: kolom(k.isi, .5) };
+}
+function cariMateri(daftar, teks) {
+  let kata = [...new Set(pecahKata(teks))];
+  const penting = kata.filter(x => !KATA_UMUM.has(x));
+  if (penting.length) kata = penting;
+  if (!kata.length) return { hasil: daftar, mirip: false };
+  const terbaik = (kolom, cari, nilai) => Math.max(0, ...kolom.map(c => c.bobot * Math.max(0, ...c.kata.map(x => nilai(cari, x)))));
+  const skor = daftar.map(k => ({ k, cocok: 0, persis: 0, nilai: 0 }));
+  let mirip = false;
+  kata.forEach(cari => {
+    const n = daftar.map(k => terbaik(k.indeks.utama, cari, nilaiPersis));
+    const pakaiMirip = !n.some(Boolean);
+    daftar.forEach((k, i) => {
+      const p = Math.max(n[i], terbaik([k.indeks.isi], cari, nilaiPersis));
+      if (p) skor[i].persis++;
+      const x = Math.max(p, pakaiMirip ? terbaik(k.indeks.utama, cari, nilaiMirip) : 0);
+      if (x) { skor[i].cocok++; skor[i].nilai += x; }
+    });
+    if (pakaiMirip && !daftar.some(k => terbaik([k.indeks.isi], cari, nilaiPersis))) mirip = true;
+  });
+  // Utamakan materi yang memuat semua kata; kalau tidak ada, tampilkan yang paling banyak cocok.
+  const paling = Math.max(0, ...skor.map(s => s.cocok));
+  if (paling < kata.length) mirip = true;
+  const hasil = skor.filter(s => s.cocok && s.cocok === paling && (paling === kata.length || s.persis * 2 >= kata.length));
+  return { hasil: hasil.sort((a, b) => b.nilai - a.nilai).map(s => s.k), mirip: mirip && hasil.length > 0 };
+}
+
 function tampilkan() {
-  const q = $("#q").value.trim().toLowerCase();
   const tema = $("#tema").value;
-  const hasil = semua.filter(k =>
-    cocokJenis(k, jenisAktif) &&
-    (!tema || k.tema === tema) &&
-    (!q || [k.judul, k.oleh, k.tema, k.ringkasan].join(" ").toLowerCase().includes(q))
-  );
+  const saring = semua.filter(k => cocokJenis(k, jenisAktif) && (!tema || k.tema === tema));
+  const { hasil, mirip } = cariMateri(saring, $("#q").value);
+  $("#mirip").hidden = !mirip;
   $("#grid").innerHTML = hasil.map(kartu).join("");
   $("#kosong").hidden = hasil.length > 0;
 }
@@ -294,6 +367,7 @@ fetch("data/konten.json", { cache: "no-cache" })
   .then(r => r.json())
   .then(data => {
     semua = data.sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
+    semua.forEach(k => { k.indeks = buatIndeks(k); });
     document.querySelectorAll(".tab").forEach(t => {
       const n = semua.filter(k => cocokJenis(k, t.dataset.jenis)).length;
       t.querySelector(".n").textContent = n;

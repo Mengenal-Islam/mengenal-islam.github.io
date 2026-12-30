@@ -251,7 +251,8 @@ function buka(id) {
     body += yt
       ? `<iframe class="video" src="https://www.youtube-nocookie.com/embed/${yt}" allow="encrypted-media; picture-in-picture" allowfullscreen title="${esc(k.judul)}"></iframe>`
       : `<video class="video-berkas" src="${esc(k.berkas)}" ${k.sampul ? `poster="${esc(k.sampul)}"` : ""} controls playsinline preload="metadata"></video>`;
-    if (k.ringkasan) body += `<p>${esc(k.ringkasan)}</p>`;
+    if (k.isi) body += `<div class="teks">${teksHtml(k.isi)}</div>`;
+    else if (k.ringkasan) body += `<p>${esc(k.ringkasan)}</p>`;
   } else {
     if (k.gambar) body += `<img class="poster-besar" src="${esc(k.gambar)}" alt="Poster: ${esc(k.judul)}">`;
     if (k.isi) body += `<div class="teks">${teksHtml(k.isi)}</div>`;

@@ -9,7 +9,7 @@
 //   PHONE_NUMBER_ID  ID nomor bot di WhatsApp Cloud API
 //   ADMIN_NUMBERS    nomor yang boleh mengirim materi, pisahkan koma, format 628xxxxxxxxxx
 //   GITHUB_TOKEN     token GitHub (fine-grained) dengan izin Contents: Read and write
-//   GITHUB_REPO      contoh: kezihome53/Mengenal_Islam
+//   GITHUB_REPO      contoh: Mengenal-Islam/mengenal-islam.github.io
 //   GITHUB_BRANCH    opsional, bawaan: main
 //   SITE_URL         opsional, alamat website untuk dicantumkan di balasan bot
 

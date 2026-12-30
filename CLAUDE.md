@@ -6,8 +6,10 @@ Pemilik berkomunikasi dalam Bahasa Indonesia dan bukan programmer: jelaskan deng
 
 ## Struktur
 - `index.html` — seluruh website (HTML/CSS/JS dalam satu file, tanpa build). Membaca `data/konten.json` via fetch.
-- `data/konten.json` — daftar materi. Field: `id`, `jenis` (artikel|ebook|video), `judul`, `oleh`, `tema`, `tanggal` (YYYY-MM-DD),
-  `ringkasan`, lalu `isi`/`sumber` (artikel), `file` (ebook, path `ebook/…pdf` atau URL), `youtube` (video).
+- `data/konten.json` — daftar materi. Field: `id`, `jenis` (artikel|poster|video|murottal|ebook), `judul`, `oleh`, `tema`, `tanggal` (YYYY-MM-DD),
+  `ringkasan`, lalu `isi`/`sumber` (artikel), `file` (ebook, path `ebook/…pdf` atau URL), `youtube` atau `berkas`+`sampul` (video/murottal, file di `video/`).
+  Opsional: `gambar` (poster, file di `poster/`; artikel yang punya `gambar` juga tampil di tab Poster) dan `rujukan` (kitab sumber).
+  `isi` mengenal `## judul`, `> kutipan`, dan `==stabilo==`; paragraf Arab otomatis kanan ke kiri.
   File ini juga ditulis oleh bot lewat GitHub API — jaga formatnya (array JSON, indentasi 2 spasi).
 - `bot/worker.js` — Cloudflare Worker satu file tanpa dependensi (ditempel manual di dashboard Cloudflare, jadi jangan tambah import/npm).
 - `bot/PANDUAN.md` — panduan penyiapan untuk pemilik; perbarui bila perilaku bot berubah.

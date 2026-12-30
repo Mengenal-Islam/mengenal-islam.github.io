@@ -13,6 +13,7 @@ Pemilik berkomunikasi dalam Bahasa Indonesia dan bukan programmer: jelaskan deng
   File ini juga ditulis oleh bot lewat GitHub API — jaga formatnya (array JSON, indentasi 2 spasi).
 - `bot/worker.js` — Cloudflare Worker satu file tanpa dependensi (ditempel manual di dashboard Cloudflare, jadi jangan tambah import/npm).
 - `bot/PANDUAN.md` — panduan penyiapan untuk pemilik; perbarui bila perilaku bot berubah.
+- `logo/` — logo huruf M berkubah: `logo.svg` (latar terang), `logo-putih.svg` (latar hijau, dipakai di kepala situs), `ikon.svg`/`ikon-180.png` (tab browser dan HP).
 - `kebijakan-privasi.html` — dibutuhkan Meta untuk app WhatsApp.
 
 ## Perintah

@@ -16,7 +16,7 @@ Pemilik berkomunikasi dalam Bahasa Indonesia dan bukan programmer: jelaskan deng
   File ini juga ditulis oleh bot lewat GitHub API — jaga formatnya (array JSON, indentasi 2 spasi).
 - `bot/worker.js` — Cloudflare Worker satu file tanpa dependensi (ditempel manual di dashboard Cloudflare, jadi jangan tambah import/npm).
 - `bot/PANDUAN.md` — panduan penyiapan untuk pemilik; perbarui bila perilaku bot berubah.
-- `logo/` — logo huruf M berkubah: `logo.svg` (latar terang), `logo-putih.svg` (latar hijau, dipakai di kepala situs), `ikon.svg`/`ikon-180.png` (tab browser dan HP).
+- `logo/` — logo huruf M berkubah: `logo.svg` (latar terang), `logo-putih.svg` (latar gelap, dipakai di kepala situs), `ikon.svg`/`ikon-180.png` (tab browser dan HP).
 - `kebijakan-privasi.html` — dibutuhkan Meta untuk app WhatsApp.
 
 ## Perintah
@@ -24,6 +24,7 @@ Pemilik berkomunikasi dalam Bahasa Indonesia dan bukan programmer: jelaskan deng
 - Pratinjau website: `python3 -m http.server` lalu buka http://localhost:8000 (fetch tidak jalan dari file://).
 
 ## Gaya
+- Tampilan: hitam (`--utama`), emas, dan krem; tulisan Latin Poppins, tulisan Arab Amiri. Pemilik tidak mau header hijau.
 - Teks antarmuka, pesan bot, dan nama variabel/fungsi dalam Bahasa Indonesia.
 - Jangan mengarang isi materi agama (artikel, hadits, fatwa); pakai entri contoh yang jelas ditandai.
 - Hosting: GitHub Pages dari branch `main`, root.

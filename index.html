@@ -122,6 +122,7 @@
       <button class="tab" data-jenis="semua" aria-pressed="true">Semua<span class="n" id="n-semua"></span></button>
       <button class="tab" data-jenis="artikel" aria-pressed="false">Artikel<span class="n" id="n-artikel"></span></button>
       <button class="tab" data-jenis="poster" aria-pressed="false">Poster<span class="n" id="n-poster"></span></button>
+      <button class="tab" data-jenis="kalender" aria-pressed="false">Poster Kalender<span class="n" id="n-kalender"></span></button>
       <button class="tab" data-jenis="murottal" aria-pressed="false">Murottal<span class="n" id="n-murottal"></span></button>
       <button class="tab" data-jenis="ebook" aria-pressed="false">Ebook<span class="n" id="n-ebook"></span></button>
       <button class="tab" data-jenis="video" aria-pressed="false">Video<span class="n" id="n-video"></span></button>
@@ -159,8 +160,11 @@
 const LINK_GRUP_WA = "";
 
 const IKON = { artikel: "📜", ebook: "📕", video: "🎥", poster: "🖼️", murottal: "🎧" };
-// Artikel yang punya gambar poster ikut tampil di tab Poster.
-const cocokJenis = (k, j) => j === "semua" || k.jenis === j || (j === "poster" && k.jenis === "artikel" && !!k.gambar);
+// Artikel yang punya gambar poster ikut tampil di tab Poster. Poster bertanda `kalender` punya tab sendiri.
+const punyaPoster = k => k.jenis === "poster" || (k.jenis === "artikel" && !!k.gambar);
+const cocokJenis = (k, j) => j === "semua" ||
+  (j === "kalender" ? punyaPoster(k) && !!k.kalender :
+   j === "poster" ? punyaPoster(k) && !k.kalender : k.jenis === j);
 const adaUrl = s => /^https?:\/\//i.test(s || "");
 let semua = [], jenisAktif = "semua";
 
@@ -179,6 +183,7 @@ function tglIndo(s) {
 }
 function metaHtml(k) {
   return `<span class="lencana">${esc(k.jenis)}</span>` +
+    (k.kalender ? `<span class="lencana">kalender</span>` : "") +
     (k.tema ? `<span class="lencana tema">${esc(k.tema)}</span>` : "") +
     (k.tanggal ? `<span>${esc(tglIndo(k.tanggal))}</span>` : "");
 }
@@ -261,7 +266,7 @@ function buatIndeks(k) {
     const kata = pecahKata(teks);
     return { bobot, kata: [...kata, ...kata.slice(1).map((x, i) => kata[i] + x)] }; // "alquran" juga menemukan "Al-Qur’an"
   };
-  return { utama: [kolom(k.judul, 4), kolom(k.oleh, 2), kolom(k.tema, 2), kolom(k.ringkasan, 1), kolom(k.rujukan, 1)],
+  return { utama: [kolom(k.judul, 4), kolom(k.oleh, 2), kolom(k.tema, 2), kolom(k.kalender ? "poster kalender" : "", 2), kolom(k.ringkasan, 1), kolom(k.rujukan, 1)],
            isi: kolom(k.isi, .5) };
 }
 function cariMateri(daftar, teks) {

@@ -9,6 +9,9 @@ Pemilik berkomunikasi dalam Bahasa Indonesia dan bukan programmer: jelaskan deng
 - `data/konten.json` — daftar materi. Field: `id`, `jenis` (artikel|poster|video|murottal|ebook), `judul`, `oleh`, `tema`, `tanggal` (YYYY-MM-DD),
   `ringkasan`, lalu `isi`/`sumber` (artikel), `file` (ebook, path `ebook/…pdf` atau URL), `youtube` atau `berkas`+`sampul` (video/murottal, file di `video/`).
   Opsional: `gambar` (poster, file di `poster/`; artikel yang punya `gambar` juga tampil di tab Poster) dan `rujukan` (kitab sumber).
+  `kalender: true` WAJIB ditambahkan (setelah `gambar`) pada setiap poster atau artikel yang gambarnya memuat kalender:
+  kotak tanggal Masehi/Hijriah (mis. "Rabu, 30 Desember 2026 | 21 Rajab 1448 H"), ikon kalender, atau kalender bulanan.
+  Lihat gambarnya setiap kali memasang poster kiriman pemilik; tanpa diminta, yang ada kalendernya masuk tab "Poster Kalender" (bukan tab Poster).
   `isi` mengenal `## judul`, `> kutipan`, dan `==stabilo==`; paragraf Arab otomatis kanan ke kiri.
   File ini juga ditulis oleh bot lewat GitHub API — jaga formatnya (array JSON, indentasi 2 spasi).
 - `bot/worker.js` — Cloudflare Worker satu file tanpa dependensi (ditempel manual di dashboard Cloudflare, jadi jangan tambah import/npm).

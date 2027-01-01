@@ -17,6 +17,7 @@ Pemilik berkomunikasi dalam Bahasa Indonesia dan bukan programmer: jelaskan deng
 - `bot/worker.js` — Cloudflare Worker satu file tanpa dependensi (ditempel manual di dashboard Cloudflare, jadi jangan tambah import/npm).
 - `bot/PANDUAN.md` — panduan penyiapan untuk pemilik; perbarui bila perilaku bot berubah.
 - `logo/` — logo huruf M berkubah: `logo.svg` (latar terang), `logo-putih.svg` (latar gelap, dipakai di kepala situs), `ikon.svg`/`ikon-180.png` (tab browser dan HP).
+- Statistik: GoatCounter (`KODE_STATISTIK` di `index.html`), tanpa cookie. Tombol baru yang perlu dihitung diberi `data-catat` + `data-id`. Tautan bagikan memakai `?dari=wa`.
 - `kebijakan-privasi.html` — dibutuhkan Meta untuk app WhatsApp.
 
 ## Perintah

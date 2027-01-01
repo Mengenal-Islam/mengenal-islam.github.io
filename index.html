@@ -169,6 +169,8 @@
 <script>
 // Pengaturan: isi dengan tautan undangan grup WhatsApp (kosongkan untuk menyembunyikan tombol).
 const LINK_GRUP_WA = "";
+// Kode akun GoatCounter (bagian depan alamat KODE.goatcounter.com). Kosong = penghitung pengunjung mati.
+const KODE_STATISTIK = "mengenal-islam";
 
 const IKON = { artikel: "📜", ebook: "📕", video: "🎥", poster: "🖼️", murottal: "🎧" };
 // Artikel yang punya gambar poster ikut tampil di tab Poster. Poster bertanda `kalender` punya tab sendiri.
@@ -208,7 +210,7 @@ function kartu(k) {
     : `<span class="ikon">${IKON[k.jenis] || "📄"}</span>`;
   let aksi;
   if (k.jenis === "ebook") {
-    aksi = k.file ? `<a class="btn" href="${esc(k.file)}" target="_blank" rel="noopener">Unduh ebook</a>`
+    aksi = k.file ? `<a class="btn" data-catat="ebook" data-id="${esc(k.id)}" href="${esc(k.file)}" target="_blank" rel="noopener">Unduh ebook</a>`
                   : `<span class="btn off">File belum tersedia</span>`;
   } else if (k.jenis === "poster") {
     aksi = `<button class="btn" data-buka="${esc(k.id)}">Lihat poster</button>`;
@@ -326,12 +328,34 @@ function teksHtml(isi) {
   }).join("");
 }
 
+// Penghitung pengunjung tanpa cookie. Catatan yang datang sebelum skripnya siap diantre dulu.
+const antreCatatan = [];
+function catat(data) {
+  if (!KODE_STATISTIK) return;
+  if (window.goatcounter && window.goatcounter.count) window.goatcounter.count(data);
+  else antreCatatan.push(data);
+}
+function mulaiStatistik() {
+  const dariBagikan = new URLSearchParams(location.search).get("dari") === "wa";
+  if (dariBagikan) history.replaceState(null, "", location.pathname + location.hash);
+  if (!KODE_STATISTIK) return;
+  window.goatcounter = { no_onload: true, no_events: true };
+  const s = document.createElement("script");
+  s.async = true;
+  s.src = "https://gc.zgo.at/count.js";
+  s.dataset.goatcounter = `https://${KODE_STATISTIK}.goatcounter.com/count`;
+  s.onload = () => antreCatatan.splice(0).forEach(catat);
+  document.head.appendChild(s);
+  catat({ path: "/", title: "Beranda" });
+  if (dariBagikan) catat({ path: "datang-dari-tautan-bagikan", title: "Datang dari tautan yang dibagikan", event: true });
+}
+
 function aksiDialog(k) {
-  const tautan = location.href.split("#")[0] + "#" + encodeURIComponent(k.id);
+  const tautan = location.origin + location.pathname + "?dari=wa#" + encodeURIComponent(k.id);
   const wa = "https://wa.me/?text=" + encodeURIComponent(k.judul + "\n" + tautan);
-  return `<div class="aksi-dlg"><a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">Bagikan ke WhatsApp</a>` +
-    (k.gambar ? `<a class="btn" href="${esc(k.gambar)}" download>Unduh poster</a>` : "") +
-    (k.jenis === "ebook" && k.file ? `<a class="btn" href="${esc(k.file)}" target="_blank" rel="noopener">Unduh ebook</a>` : "") + `</div>`;
+  return `<div class="aksi-dlg"><a class="btn" data-catat="bagikan" data-id="${esc(k.id)}" href="${esc(wa)}" target="_blank" rel="noopener">Bagikan ke WhatsApp</a>` +
+    (k.gambar ? `<a class="btn" data-catat="unduh" data-id="${esc(k.id)}" href="${esc(k.gambar)}" download>Unduh poster</a>` : "") +
+    (k.jenis === "ebook" && k.file ? `<a class="btn" data-catat="ebook" data-id="${esc(k.id)}" href="${esc(k.file)}" target="_blank" rel="noopener">Unduh ebook</a>` : "") + `</div>`;
 }
 
 function buka(id) {
@@ -360,6 +384,7 @@ function buka(id) {
   if (!$("#dlg").open) $("#dlg").showModal();
   $("#dlg").scrollTop = 0;
   history.replaceState(null, "", "#" + encodeURIComponent(k.id));
+  catat({ path: "/materi/" + k.id, title: k.judul });
 }
 
 function bersihkan() { $("#dlg-body").innerHTML = ""; history.replaceState(null, "", location.pathname + location.search); }
@@ -367,6 +392,11 @@ function tutup() { $("#dlg").close(); }
 
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-buka]"); if (b) buka(b.dataset.buka);
+  const c = e.target.closest("[data-catat]");
+  if (c) {
+    const k = semua.find(x => x.id === c.dataset.id), aksi = c.dataset.catat;
+    catat({ path: aksi + "-" + k.id, title: ({ bagikan: "Dibagikan: ", unduh: "Poster diunduh: ", ebook: "Ebook dibuka: " })[aksi] + k.judul, event: true, no_session: true });
+  }
   const t = e.target.closest(".tab");
   if (t) {
     jenisAktif = t.dataset.jenis;
@@ -381,6 +411,8 @@ $("#q").addEventListener("input", tampilkan);
 $("#tema").addEventListener("change", tampilkan);
 $("#tahun").textContent = new Date().getFullYear();
 if (LINK_GRUP_WA) { const a = $("#link-wa"); a.href = LINK_GRUP_WA; a.hidden = false; }
+
+mulaiStatistik();
 
 fetch("data/konten.json", { cache: "no-cache" })
   .then(r => r.json())

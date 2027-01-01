@@ -330,7 +330,8 @@ function aksiDialog(k) {
   const tautan = location.href.split("#")[0] + "#" + encodeURIComponent(k.id);
   const wa = "https://wa.me/?text=" + encodeURIComponent(k.judul + "\n" + tautan);
   return `<div class="aksi-dlg"><a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">Bagikan ke WhatsApp</a>` +
-    (k.gambar ? `<a class="btn" href="${esc(k.gambar)}" download>Unduh poster</a>` : "") + `</div>`;
+    (k.gambar ? `<a class="btn" href="${esc(k.gambar)}" download>Unduh poster</a>` : "") +
+    (k.jenis === "ebook" && k.file ? `<a class="btn" href="${esc(k.file)}" target="_blank" rel="noopener">Unduh ebook</a>` : "") + `</div>`;
 }
 
 function buka(id) {
@@ -348,7 +349,9 @@ function buka(id) {
     else if (k.ringkasan) body += `<p>${esc(k.ringkasan)}</p>`;
   } else {
     if (k.gambar) body += `<img class="poster-besar" src="${esc(k.gambar)}" alt="Poster: ${esc(k.judul)}">`;
+    if (k.jenis === "ebook" && k.sampul) body += `<img class="poster-besar" src="${esc(k.sampul)}" alt="Sampul: ${esc(k.judul)}">`;
     if (k.isi) body += `<div class="teks">${teksHtml(k.isi)}</div>`;
+    else if (k.jenis === "ebook" && k.ringkasan) body += `<p>${esc(k.ringkasan)}</p>`;
     if (adaUrl(k.sumber)) body += `<p><a href="${esc(k.sumber)}" target="_blank" rel="noopener">Sumber asli ↗</a></p>`;
   }
   if (k.rujukan) body += `<p class="rujukan">Sumber: ${esc(k.rujukan)}</p>`;

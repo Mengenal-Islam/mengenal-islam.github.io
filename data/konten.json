@@ -1,5 +1,30 @@
 [
   {
+    "id": "waspada-dari-tasyabbuh",
+    "jenis": "ebook",
+    "judul": "Waspada dari tasyabbuh dan fenomenanya",
+    "oleh": "Abu Abdillah Syahrul Fatwa bin Lukman",
+    "tema": "",
+    "tanggal": "2027-01-01",
+    "ringkasan": "Buku saku 50 halaman: hakekat dan hukum tasyabbuh, mengapa tasyabbuh dilarang, kaidah-kaidah mengenalnya, serta macam-macam tasyabbuh beserta contohnya.",
+    "file": "ebook/waspada-dari-tasyabbuh.pdf",
+    "sampul": "ebook/waspada-dari-tasyabbuh.jpg",
+    "rujukan": "Pustaka Syahrul Fatwa (penerbit)"
+  },
+  {
+    "id": "sebab-utama-kenakalan-dan-kedurhakaan-anak",
+    "jenis": "video",
+    "judul": "Sebab utama kenakalan dan kedurhakaan anak",
+    "oleh": "Video: Yusuf Abu Ubaidah Media",
+    "tema": "",
+    "tanggal": "2027-01-01",
+    "ringkasan": "Malik bin Dinar berkata: “Sesungguhnya Allah apabila murka kepada suatu kaum maka Allah menjadikan anak-anak mereka durhaka kepada mereka.”",
+    "isi": "Malik bin Dinar berkata:\n\n> “Sesungguhnya Allah apabila murka kepada suatu kaum maka Allah menjadikan anak-anak mereka durhaka kepada mereka.”\n\n(Al-‘Uqubat, Ibnu Abi Dunya, 74)",
+    "rujukan": "Al-‘Uqubat karya Ibnu Abi Dunya no. 74. Video: © Yusuf Abu Ubaidah Media. Bacaan Al-Qur’an di latar video: potongan QS. Thaha: 96–97",
+    "berkas": "video/sebab-utama-kenakalan-dan-kedurhakaan-anak.mp4",
+    "sampul": "video/sebab-utama-kenakalan-dan-kedurhakaan-anak.jpg"
+  },
+  {
     "id": "malam-pergantian-tahun",
     "jenis": "video",
     "judul": "Malam pergantian tahun sebagaimana hari-hari biasa",

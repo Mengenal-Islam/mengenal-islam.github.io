@@ -83,6 +83,10 @@
   .dlg-body .video{aspect-ratio:16/9;width:100%;border:0;border-radius:10px;background:#000}
   .dlg-body .teks p{margin:0 0 1em;font-size:16.5px}
 
+  .pengunjung{margin:48px auto 0;max-width:420px;padding:20px 24px 22px;border-radius:14px;background:var(--utama);text-align:center}
+  .pengunjung[hidden]{display:none}
+  .pengunjung h2{margin:0;font-size:15px;font-weight:500;color:#cfcac0}
+  .pengunjung p{margin:6px 0 0;font-size:clamp(34px,9vw,46px);line-height:1.15;font-weight:600;color:var(--emas-terang)}
   footer{background:#121110;color:#cfcac0;font-size:14px}
   footer .wrap{padding:28px 20px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
   footer a{color:var(--emas-terang)}
@@ -149,6 +153,10 @@
   <p id="mirip" class="mirip" role="status" hidden>Tidak ada yang persis sama. Ini yang paling mirip:</p>
   <div class="grid" id="grid"></div>
   <p class="kosong" id="kosong" hidden>Belum ada materi yang cocok.</p>
+  <section class="pengunjung" id="pengunjung" hidden>
+    <h2>Total kunjungan</h2>
+    <p id="jumlah-pengunjung"></p>
+  </section>
 </main>
 
 <footer>
@@ -350,6 +358,20 @@ function mulaiStatistik() {
   if (dariBagikan) catat({ path: "datang-dari-tautan-bagikan", title: "Datang dari tautan yang dibagikan", event: true });
 }
 
+// Angka kunjungan di bawah daftar materi. GoatCounter memperbaruinya paling lama tiap 4 jam; kalau gagal dimuat, kotaknya tidak tampil.
+function tampilkanPengunjung() {
+  if (!KODE_STATISTIK) return;
+  fetch(`https://${KODE_STATISTIK}.goatcounter.com/counter/%2F.json`)
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(d => {
+      const n = Number(String(d.count).replace(/\D/g, ""));
+      if (!n) return;
+      $("#jumlah-pengunjung").textContent = n.toLocaleString("id-ID");
+      $("#pengunjung").hidden = false;
+    })
+    .catch(() => {});
+}
+
 function aksiDialog(k) {
   const tautan = location.origin + location.pathname + "?dari=wa#" + encodeURIComponent(k.id);
   const wa = "https://wa.me/?text=" + encodeURIComponent(k.judul + "\n" + tautan);
@@ -413,6 +435,7 @@ $("#tahun").textContent = new Date().getFullYear();
 if (LINK_GRUP_WA) { const a = $("#link-wa"); a.href = LINK_GRUP_WA; a.hidden = false; }
 
 mulaiStatistik();
+tampilkanPengunjung();
 
 fetch("data/konten.json", { cache: "no-cache" })
   .then(r => r.json())
